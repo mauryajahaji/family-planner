@@ -399,7 +399,7 @@ function draw() {
   if (guest && LOCKED().has(s)) s = 'master';
   if (isLocked(s) && s !== PINFOR) { cur = null; s = autoScreen(); }
   let html;
-  try { html = (guest && s === 'master') ? guestScreen() : S[s](); } catch (err) { console.error(err); html = '<div class="g"><div class="t w"><h3>' + esc(NAMES[s]) + '</h3><div class="m">This screen could not load</div><div class="s">Other screens keep working.</div></div></div>'; }
+  try { html = (guest && s === 'master') ? guestScreen() : S[s](); } catch (err) { console.error(err); html = '<div class="g"><div class="t w"><h3>' + esc(NAMES[s]) + '</h3><div class="m">This screen could not load</div><div class="s">Other screens keep working.</div><div class="s" style="margin-top:20px;opacity:.6">' + esc((err && (err.message || err)) + ' ' + (err && err.stack ? String(err.stack).split('\n').slice(1, 3).join(' ') : '')) + '</div></div></div>'; }
   $('root').innerHTML = html + (PINFOR ? pinPad() : '');
   $('dots').innerHTML = (guest ? '<span class="on">Guest mode</span>' : '') + (unlocked() ? '<span>🔓 unlocked</span>' : '') + '<span class="' + (s === 'master' ? 'on' : '') + '" data-k="master">Main</span>' + (s !== 'master' ? '<span class="on">' + esc(NAMES[s]) + '</span>' : '');
   $('sync').textContent = FS.live ? '● live' : FS.synced ? '○ offline · last sync ' + new Date(FS.synced).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }) : '';
