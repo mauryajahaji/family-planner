@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#6b4fd8">
+<title>Family Planner</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f4f2fb;--card:#fff;--ink:#1d1b2e;--mut:#6d6a80;--line:#e6e3f0;--pri:#6b4fd8;--red:#e5484d;--org:#f08c00;--grn:#16a36b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:5;background:var(--pri);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;gap:10px}
+header h1{font-size:19px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .dot{width:10px;height:10px;border-radius:50%;background:#ffd43b}
+header .dot.on{background:#69db7c}
+header button{background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:10px;padding:6px 10px}
+main{padding:14px 14px calc(90px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav a{flex:1;text-align:center;padding:8px 0 9px;color:var(--mut);text-decoration:none;font-size:12px}
+nav a b{display:block;font-size:22px;line-height:1.2}
+nav a.on{color:var(--pri);font-weight:700}
+nav .plus b{background:var(--pri);color:#fff;width:46px;height:46px;border-radius:50%;margin:-20px auto 0;line-height:46px;font-size:28px;box-shadow:0 4px 12px rgba(107,79,216,.4)}
+.card{background:var(--card);border-radius:16px;padding:14px;margin:0 0 12px;box-shadow:0 1px 3px rgba(30,20,60,.06)}
+.card h2{font-size:15px;margin:0 0 8px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;display:flex;align-items:center;gap:8px}
+.card h2 .r{margin-left:auto;text-transform:none;letter-spacing:0}
+.row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row .t{flex:1;min-width:0}
+.row .t b{display:block;font-weight:600;overflow-wrap:anywhere}
+.row .t small{color:var(--mut)}
+.chk{width:26px;height:26px;border-radius:8px;border:2px solid var(--line);background:#fff;flex:none;display:grid;place-items:center;color:#fff;font-weight:900}
+.chk.on{background:var(--grn);border-color:var(--grn)}
+.done b{text-decoration:line-through;color:var(--mut)}
+.pill{display:inline-block;padding:2px 8px;border-radius:99px;font-size:12px;font-weight:700;color:#fff;background:var(--pri);white-space:nowrap}
+.pill.red{background:var(--red)}.pill.org{background:var(--org)}.pill.grn{background:var(--grn)}.pill.gry{background:#9a97a8}
+.who{width:10px;height:10px;border-radius:50%;flex:none}
+.btn{background:var(--pri);color:#fff;border:0;border-radius:12px;padding:12px 16px;font-weight:700;width:100%}
+.btn.ghost{background:#ece8fb;color:var(--pri)}
+.btn.red{background:#fde8e8;color:var(--red)}
+.btn+.btn{margin-top:8px}
+.link{background:none;border:0;color:var(--pri);font-weight:700;padding:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tile{background:#fff;border-radius:14px;padding:12px;border:0;text-align:left;box-shadow:0 1px 3px rgba(30,20,60,.06);position:relative}
+.tile i{font-style:normal;font-size:24px}
+.tile b{display:block;font-size:14px;margin-top:4px}
+.tile small{color:var(--mut)}
+.tile .n{position:absolute;top:8px;right:10px;font-weight:800;color:var(--pri)}
+label.f{display:block;margin:0 0 12px}
+label.f span{display:block;font-size:13px;color:var(--mut);margin-bottom:4px;font-weight:600}
+label.f input,label.f select,label.f textarea{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff}
+label.f textarea{min-height:80px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px}
+.chips button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+#sheet{position:fixed;inset:0;background:rgba(20,15,40,.45);z-index:20;display:none;align-items:flex-end;justify-content:center}
+#sheet.open{display:flex}
+#sheet .in{background:var(--bg);width:100%;max-width:720px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+#sheet h3{margin:0 0 12px;font-size:19px;display:flex;align-items:center;gap:8px}
+#sheet h3 button{margin-left:auto}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#1d1b2e;color:#fff;padding:10px 16px;border-radius:12px;z-index:30;display:none;max-width:90vw}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal .h{font-size:12px;color:var(--mut);font-weight:700}
+.cal button{aspect-ratio:1;border:0;border-radius:10px;background:#fff;font-weight:600;position:relative;padding:0}
+.cal button.o{opacity:.35}.cal button.t{outline:2px solid var(--pri)}.cal button.s{background:var(--pri);color:#fff}
+.cal .ds{position:absolute;bottom:5px;left:0;right:0;display:flex;justify-content:center;gap:2px}
+.cal .ds i{width:5px;height:5px;border-radius:50%}
+.photos{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.photos img{width:72px;height:72px;object-fit:cover;border-radius:10px;background:#ddd}
+.mem{border-left:3px solid var(--pri);padding:0 0 14px 14px;margin-left:6px;position:relative}
+.mem:before{content:"";position:absolute;left:-8px;top:2px;width:13px;height:13px;border-radius:50%;background:var(--pri)}
+.mem .photos img{width:100%;height:auto;max-height:260px;flex:1 1 45%}
+.empty{color:var(--mut);text-align:center;padding:18px 6px}
+.hero{background:linear-gradient(135deg,#6b4fd8,#e0458b);color:#fff;border-radius:18px;padding:16px;margin-bottom:12px}
+.hero h2{margin:0;font-size:22px}.hero p{margin:4px 0 0;opacity:.9}
+.seg{display:flex;background:#ece8fb;border-radius:12px;padding:3px;margin-bottom:12px}
+.seg button{flex:1;border:0;background:none;padding:8px;border-radius:10px;font-weight:700;color:var(--pri)}
+.seg button.on{background:#fff}
+.sw{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.sw:first-of-type{border-top:0}.sw span{flex:1}
+.sw input{width:22px;height:22px}
+.code{font-size:30px;font-weight:800;letter-spacing:.2em;text-align:center;padding:8px;background:#ece8fb;border-radius:12px;color:var(--pri)}
+@media print{body *{visibility:hidden}#printout,#printout *{visibility:visible}#printout{position:absolute;left:0;top:0}}
+</style>
+</head>
+<body>
+<header><span class="dot" id="dot" title="Sync"></span><h1 id="title">Family Planner</h1><button id="hbtn" hidden></button></header>
+<main id="main"><div class="empty">Loading…</div></main>
+<nav id="nav" hidden>
+ <a href="#today" data-v="today"><b>🏠</b>Today</a>
+ <a href="#cal" data-v="cal"><b>📅</b>Calendar</a>
+ <a href="#add" class="plus" data-v="add"><b>+</b>Add</a>
+ <a href="#tabs" data-v="tabs"><b>🗂️</b>Tabs</a>
+ <a href="#settings" data-v="settings"><b>⚙️</b>Settings</a>
+</nav>
+<div id="sheet"><div class="in" id="sheetin"></div></div>
+<div id="toast"></div>
+<div id="printout"></div>
+<script src="config.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="core.js"></script>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const {d,MOD,GROUPS,S}=FP;
+let view='today',calSel=FP.d.today(),calMonth=FP.d.today().slice(0,7),modFilter=null;
+
+function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
+function err(e){console.error(e);toast((e&&e.message)||String(e))}
+function sheet(html){$('sheetin').innerHTML=html;$('sheet').classList.add('open')}
+function close(){$('sheet').classList.remove('open')}
+$('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')close()});
+
+/* ---------- Item display ---------- */
+function sub(it){
+ const m=MOD[it.module]||{},x=it.data||{},bits=[];
+ const on=m.dated&&it.date?FP.d.nextDate(it,d.today()):null;
+ if(on)bits.push(d.niceDay(on)+(it.end_date?' to '+d.nice(it.end_date):''));
+ if(it.time)bits.push(d.time12(it.time));
+ if(it.person)bits.push(it.person);
+ ['place','qty','kind','group','use','dose','pnr','status','scores','role','phone','size','state','trip','when','level','stock'].forEach(k=>{if(x[k])bits.push(x[k])});
+ if(x.amount)bits.push('₹'+Number(x.amount).toLocaleString('en-IN'));
+ if(x.litres)bits.push(x.litres+' L');
+ if(x.weight)bits.push(x.weight+' kg');if(x.height)bits.push(x.height+' cm');
+ if(x.stars)bits.push((x.stars>0?'+':'')+x.stars+' ★');
+ if(x.minutes)bits.push(x.minutes+' min');
+ if(x.reading)bits.push(x.reading);
+ if(x.repeat&&x.repeat!=='none')bits.push('repeats '+x.repeat);
+ if(it.private)bits.push('🔒 private');
+ return bits.join(' · ');
+}
+function dueTag(it){const m=MOD[it.module];if(!m||!m.dated||!it.date||it.done)return'';const on=FP.d.nextDate(it,d.today());const n=d.daysBetween(d.today(),on);
+ if(['memory','milk','maid','meter','body','screen','star','dose','kudos','marks','hisab'].includes(it.module))return'';
+ const c=n<0?'red':n<=(it.module==='renewal'?30:2)?'org':'gry';return`<span class="pill ${c}">${n<0?'Overdue':d.rel(on)}</span>`}
+function row(it,opts){
+ const m=MOD[it.module]||{};opts=opts||{};
+ const chk=m.check?`<button class="chk ${it.done?'on':''}" data-tick="${it.id}">${it.done?'✓':''}</button>`:`<span style="font-size:20px">${m.icon||'•'}</span>`;
+ return`<div class="row ${it.done?'done':''}">${chk}<div class="t" data-edit="${it.id}"><b>${esc(it.title||m.name)}</b><small>${opts.mod?esc(m.name)+' · ':''}${esc(sub(it))}</small>${photoStrip(it)}</div>${dueTag(it)}</div>`;
+}
+function photoStrip(it){const p=(it.data&&it.data.photos)||[];if(!p.length)return'';return`<div class="photos">${p.slice(0,4).map(x=>`<img data-photo="${esc(x)}" alt="">`).join('')}</div>`}
+async function fillPhotos(root){for(const img of (root||document).querySelectorAll('img[data-photo]')){if(img.src)continue;img.src=await FP.photoUrl(img.dataset.photo)}}
+
+/* ---------- Views ---------- */
+const V={};
+V.today=function(){
+ const t=d.today(),h=new Date().getHours(),me=S.me?S.me.name:'';
+ const occ=FP.d.between(FP.all(),t,t).filter(o=>!['milk','maid','meter','body','screen','star','dose','hisab'].includes(o.it.module));
+ const up=FP.upcoming(14).filter(o=>o.left!==0||o.it.module==='renewal');
+ const shop=FP.list('shopping').filter(i=>!i.done);
+ const tasks=FP.list('task').filter(i=>!i.done&&!i.date);
+ const mem=onThisDay();
+ return`<div class="hero"><h2>${h<12?'Good morning':h<17?'Good afternoon':'Good evening'}${me?', '+esc(me):''}</h2><p>${d.niceDay(t)} · ${occ.length} thing${occ.length===1?'':'s'} today</p></div>
+ <div class="card"><h2>Today<button class="link r" data-print>🖨️ Print</button></h2>${occ.length?occ.map(o=>row(o.it,{mod:1})).join(''):'<div class="empty">Nothing planned today. Tap + to add.</div>'}</div>
+ ${up.length?`<div class="card"><h2>Coming up · 2 weeks</h2>${up.slice(0,12).map(o=>row(o.it,{mod:1})).join('')}</div>`:''}
+ ${tasks.length?`<div class="card"><h2>To-dos</h2>${tasks.map(i=>row(i)).join('')}</div>`:''}
+ <div class="card"><h2>Shopping<button class="link r" data-addq="shopping">+ Add</button></h2>${shop.length?shop.map(i=>row(i)).join(''):'<div class="empty">List is empty</div>'}</div>
+ ${mem.length?`<div class="card"><h2>On this day</h2>${mem.map(i=>row(i)).join('')}</div>`:''}`;
+};
+function onThisDay(){const md=d.today().slice(5);return FP.list('memory').filter(i=>i.date&&i.date.slice(5)===md&&i.date<d.today())}
+V.cal=function(){
+ const [y,m]=calMonth.split('-').map(Number),first=new Date(y,m-1,1),start=new Date(y,m-1,1-((first.getDay()+6)%7));
+ const a=d.iso(start),b=d.addDays(a,41),occ=FP.d.between(FP.all(),a,b),by={};
+ occ.forEach(o=>{if(['milk','maid','meter','body','screen','dose'].includes(o.it.module))return;(by[o.on]=by[o.on]||[]).push(o)});
+ let cells='';for(let i=0;i<42;i++){const s=d.addDays(a,i),dd=d.parse(s),l=by[s]||[];
+  cells+=`<button data-day="${s}" class="${dd.getMonth()!==m-1?'o':''} ${s===d.today()?'t':''} ${s===calSel?'s':''}">${dd.getDate()}<span class="ds">${l.slice(0,4).map(o=>`<i style="background:${FP.color(o.it.person)}"></i>`).join('')}</span></button>`}
+ const sel=(by[calSel]||[]);
+ return`<div class="card"><h2><button class="link" data-mon="-1">‹</button><span style="flex:1;text-align:center;color:var(--ink);text-transform:none;font-size:17px">${d.MON[m-1]} ${y}</span><button class="link" data-mon="1">›</button></h2>
+ <div class="cal">${['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>`<span class="h">${x[0]}</span>`).join('')}${cells}</div></div>
+ <div class="card"><h2>${d.niceDay(calSel)}<button class="link r" data-addday="${calSel}">+ Add</button></h2>${sel.length?sel.map(o=>row(o.it,{mod:1})).join(''):'<div class="empty">Nothing on this day</div>'}</div>`;
+};
+V.tabs=function(){
+ return GROUPS.map(([g,ks])=>`<div class="card"><h2>${esc(g)}</h2><div class="grid">${ks.map(k=>{const m=MOD[k],n=FP.list(k).filter(i=>!i.done).length;
+  return`<button class="tile" data-mod="${k}"><i>${m.icon}</i><b>${esc(m.name)}</b>${n?`<span class="n">${n}</span>`:'<small>Not set up yet</small>'}</button>`}).join('')}</div></div>`).join('');
+};
+V.mod=function(){
+ const m=MOD[modFilter];if(!m)return V.tabs();
+ let items=FP.list(m.k);
+ if(m.k==='memory')return memories(items);
+ if(m.dated)items.sort((a,b)=>(FP.d.nextDate(a)||'9').localeCompare(FP.d.nextDate(b)||'9'));else items.sort((a,b)=>(a.person||'').localeCompare(b.person||'')||(a.title||'').localeCompare(b.title||''));
+ if(m.check)items.sort((a,b)=>a.done-b.done);
+ const extra=m.k==='milk'?milkSummary(items):m.k==='renewal'?'':'';
+ let body;
+ if(m.k==='renewal'){const gs=[...new Set(items.map(i=>(i.data||{}).group||'Other'))];body=gs.length?gs.map(g=>`<div class="card"><h2>${esc(g)}</h2>${items.filter(i=>((i.data||{}).group||'Other')===g).map(i=>row(i)).join('')}</div>`).join(''):`<div class="card"><div class="empty">Nothing here yet.</div></div>`}
+ else body=`<div class="card">${items.length?items.map(i=>row(i)).join(''):'<div class="empty">Nothing here yet. Tap Add to start.</div>'}</div>`;
+ return`<div class="card" style="display:flex;align-items:center;gap:10px"><button class="link" data-go="tabs">‹ Tabs</button><b style="flex:1;font-size:18px">${m.icon} ${esc(m.name)}</b><button class="btn" style="width:auto" data-addq="${m.k}">+ Add</button></div>${extra}${body}
+ ${m.check&&items.some(i=>i.done)?`<button class="btn ghost" data-cleardone="${m.k}">Clear ticked items</button>`:''}`;
+};
+function milkSummary(items){
+ const mon=d.today().slice(0,7),rate=Number((S.family.settings||{}).milkRate||0);
+ const lit=items.filter(i=>i.date&&i.date.slice(0,7)===mon).reduce((a,i)=>a+Number((i.data||{}).litres||0),0);
+ return`<div class="card"><h2>This month<button class="link r" data-milkrate>Rate ₹${rate||'?'}/L</button></h2><div style="font-size:22px;font-weight:800">${lit} L · ₹${(lit*rate).toLocaleString('en-IN')}</div>
+ <button class="btn ghost" style="margin-top:10px" data-milktoday>+ Today's milk (${esc((S.family.settings||{}).milkUsual||1)} L)</button></div>`;
+}
+function memories(items){
+ items.sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+ let lastY='';const body=items.map(i=>{const y=(i.date||'').slice(0,4);const hd=y!==lastY?`<h3 style="margin:14px 0 8px">${y||'No date'}</h3>`:'';lastY=y;
+  return hd+`<div class="mem" data-edit="${i.id}"><small style="color:var(--mut)">${d.niceDay(i.date)}${i.person?' · '+esc(i.person):''}</small><b style="display:block">${esc(i.title)}</b>${(i.data||{}).story?`<div>${esc(i.data.story)}</div>`:''}${photoStrip(i)}</div>`}).join('');
+ return`<div class="card" style="display:flex;align-items:center;gap:10px"><button class="link" data-go="tabs">‹ Tabs</button><b style="flex:1;font-size:18px">📸 Memories</b><button class="btn" style="width:auto" data-addq="memory">+ Add</button></div>
+ <div class="card">${body||'<div class="empty">Add your first family memory with a photo.</div>'}</div>`;
+}
+V.add=function(){
+ const quick=['task','event','shopping','bill','renewal','memory','school','note','milk','dose'];
+ return`<div class="card"><h2>Quick add</h2><div class="grid">${quick.map(k=>`<button class="tile" data-addq="${k}"><i>${MOD[k].icon}</i><b>${esc(MOD[k].name)}</b></button>`).join('')}</div></div>
+ <div class="card"><h2>Everything else</h2>${GROUPS.map(([g,ks])=>`<div style="margin:8px 0 4px;color:var(--mut);font-weight:700;font-size:13px">${esc(g)}</div><div class="chips">${ks.map(k=>`<button data-addq="${k}">${MOD[k].icon} ${esc(MOD[k].name)}</button>`).join('')}</div>`).join('')}</div>`;
+};
+V.settings=function(){
+ const st=S.family.settings||{},admin=S.me.role==='admin';
+ const tabs=[['month','Month and bills'],['home','Home'],['renew','Renewals'],['health','Health'],['meds','First aid'],['kids','Kids'],['family','Family'],['ward','Wardrobe'],['trips','Trips'],['week','Week'],['night','Memories at night']];
+ const locked=st.locked||['month','home','renew','health','meds','kids','family'];
+ const tvs=S.members.filter(m=>m.role==='tv'),ppl=S.members.filter(m=>m.role!=='tv');
+ return`<div class="card"><h2>Family</h2><b style="font-size:18px">${esc(S.family.name)}</b><div style="margin-top:10px;color:var(--mut)">Invite code for the other phones</div><div class="code">${esc(S.family.invite_code)}</div>
+ <div style="margin-top:10px">${ppl.map(m=>`<div class="row"><span class="who" style="background:${m.color||FP.color(m.name)}"></span><div class="t"><b>${esc(m.name)}</b><small>${m.role}</small></div></div>`).join('')}</div>
+ <button class="btn ghost" data-people>Family names on lists: ${esc(FP.people().join(', '))}</button></div>
+ <div class="card"><h2>TV</h2>${tvs.length?tvs.map(t=>`<div class="row"><span>📺</span><div class="t"><b>${esc(t.name)}</b><small>Linked</small></div>${admin?`<button class="link" data-unlinktv="${t.user_id}">Remove</button>`:''}</div>`).join(''):'<div class="empty">No TV linked yet</div>'}
+ <button class="btn" data-linktv>Link a TV</button></div>
+ <div class="card"><h2>Privacy on the TV</h2>
+ <label class="sw"><span><b>Guest mode</b><br><small>TV shows only clock, weather and photos</small></span><input type="checkbox" data-guest ${st.guest?'checked':''}></label>
+ <div style="margin:10px 0 6px;font-weight:700">Tabs that need the PIN on the TV</div>
+ ${tabs.map(([k,n])=>`<label class="sw"><span>${n}</span><input type="checkbox" data-lock="${k}" ${locked.includes(k)?'checked':''}></label>`).join('')}
+ <button class="btn ghost" data-pin>${st.pinHash?'Change':'Set'} TV PIN</button>
+ <div style="margin-top:8px;color:var(--mut);font-size:13px">Tip: tick 🔒 Private on any item to hide it from the TV unless unlocked.</div></div>
+ <div class="card"><h2>Phone</h2><button class="btn ghost" data-notify>🔔 Turn on reminders on this phone</button><button class="btn ghost" data-print>🖨️ Print day plan</button><button class="btn ghost" data-install>📲 Add to home screen</button></div>
+ <div class="card"><h2>Account</h2><div style="color:var(--mut);margin-bottom:8px">${esc(S.user&&S.user.email)} · app ${esc(FP_CONFIG.version)}</div><button class="btn red" data-signout>Sign out</button></div>`;
+};
+
+/* ---------- Form ---------- */
+function form(mod,it,preset){
+ const m=MOD[mod];it=it||null;preset=preset||{};
+ const val=k=>{if(it){if(k in it&&['title','date','end_date','time','person','done','private'].includes(k))return it[k];return (it.data||{})[k]}return preset[k]};
+ const fields=m.fields.map(fd=>{
+  let v=val(fd.k);if(v==null)v=fd.def!=null?fd.def:(fd.type==='date'&&fd.k==='date'&&!it&&['milk','maid','dose','body','screen','star','kudos','meter','hisab','memory'].includes(mod)?d.today():'');
+  if(fd.type==='hidden')return`<input type="hidden" name="${fd.k}" value="${esc(v)}">`;
+  const L=`<span>${esc(fd.label)}</span>`;
+  if(fd.type==='person'){const ps=[...FP.people(),...(fd.all?['All']:[])];if(!v&&!it&&S.me&&fd.all!==false)v='';return`<label class="f">${L}<div class="chips" data-chips="${fd.k}">${ps.map(p=>`<button type="button" class="${v===p?'on':''}" data-val="${esc(p)}">${esc(p)}</button>`).join('')}</div><input type="hidden" name="${fd.k}" value="${esc(v)}"></label>`}
+  if(fd.type==='people'){const arr=Array.isArray(v)?v:[];return`<label class="f">${L}<div class="chips" data-multi="${fd.k}">${FP.people().map(p=>`<button type="button" class="${arr.includes(p)?'on':''}" data-val="${esc(p)}">${esc(p)}</button>`).join('')}</div><input type="hidden" name="${fd.k}" value="${esc(JSON.stringify(arr))}" data-json></label>`}
+  if(fd.type==='select'){let opts=fd.opts.slice();if(mod==='renewal'&&fd.k==='group'){const ex=[...new Set(FP.list('renewal').map(i=>(i.data||{}).group).filter(Boolean))];opts=[...new Set([...opts.filter(o=>o!=='+ new tab'),...ex]),'+ new tab']}
+   if(v&&!opts.includes(v))opts.unshift(v);return`<label class="f">${L}<select name="${fd.k}">${fd.k==='repeat'?'':'<option value=""></option>'}${opts.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select></label>`}
+  if(fd.type==='textarea')return`<label class="f">${L}<textarea name="${fd.k}">${esc(v)}</textarea></label>`;
+  if(fd.type==='photos'){const arr=Array.isArray(v)?v:[];return`<label class="f">${L}<input type="file" accept="image/*" multiple data-photos><input type="hidden" name="photos" value="${esc(JSON.stringify(arr))}" data-json><div class="photos" id="ph">${arr.map(p=>`<img data-photo="${esc(p)}">`).join('')}</div></label>`}
+  return`<label class="f">${L}<input name="${fd.k}" type="${fd.type==='number'?'number':fd.type}" ${fd.type==='number'?'step="any" inputmode="decimal"':''} value="${esc(v)}" placeholder="${esc(fd.ph||'')}" ${fd.req?'required':''}></label>`;
+ }).join('');
+ sheet(`<form id="fm"><h3>${m.icon} ${it?'Edit':'Add'} · ${esc(m.name)}<button type="button" class="link" data-close>✕</button></h3>${fields}
+ <label class="sw"><span>🔒 Private (hidden on TV unless unlocked)</span><input type="checkbox" name="private" ${val('private')?'checked':''}></label>
+ ${m.check?`<label class="sw"><span>Done</span><input type="checkbox" name="done" ${val('done')?'checked':''}></label>`:''}
+ <div style="height:10px"></div><button class="btn" type="submit">Save</button>${it?`<button class="btn red" type="button" data-del="${it.id}">Delete</button>`:''}</form>`);
+ fillPhotos($('sheetin'));
+ const fm=$('fm');
+ fm.querySelectorAll('[data-chips]').forEach(c=>c.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const inp=fm.querySelector(`input[name="${c.dataset.chips}"]`);const on=!b.classList.contains('on');c.querySelectorAll('button').forEach(x=>x.classList.remove('on'));if(on)b.classList.add('on');inp.value=on?b.dataset.val:''}));
+ fm.querySelectorAll('[data-multi]').forEach(c=>c.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;b.classList.toggle('on');fm.querySelector(`input[name="${c.dataset.multi}"]`).value=JSON.stringify([...c.querySelectorAll('.on')].map(x=>x.dataset.val))}));
+ const g=fm.querySelector('select[name="group"]');if(g)g.addEventListener('change',()=>{if(g.value==='+ new tab'){const n=prompt('Name of the new tab (e.g. Insurance)');if(n){const o=document.createElement('option');o.textContent=n;g.insertBefore(o,g.firstChild);g.value=n}else g.value=''}});
+ const pf=fm.querySelector('[data-photos]');if(pf)pf.addEventListener('change',async()=>{const inp=fm.querySelector('input[name="photos"]'),arr=JSON.parse(inp.value||'[]');toast('Uploading photos…');try{for(const file of pf.files){const p=await FP.upload(file);arr.push(p);$('ph').insertAdjacentHTML('beforeend',`<img data-photo="${esc(p)}">`)}inp.value=JSON.stringify(arr);fillPhotos($('ph'));toast('Photos added')}catch(e){err(e)}});
+ fm.addEventListener('submit',async e=>{e.preventDefault();const vals={};
+  for(const el of fm.elements){if(!el.name)continue;if(el.type==='checkbox')vals[el.name]=el.checked;else if(el.dataset.json!==undefined)vals[el.name]=JSON.parse(el.value||'[]');else if(el.type==='number')vals[el.name]=el.value===''?'':Number(el.value);else vals[el.name]=el.value.trim()}
+  if(mod==='hisab'||mod==='meter')vals.title=vals.kind||vals.title;
+  if(mod==='body'||mod==='screen'||mod==='card')vals.title=vals.person||'';
+  if(!vals.title&&MOD[mod].fields.some(f=>f.k==='title'&&f.req)){toast('Please fill the first box');return}
+  try{if(it)await FP.update(it.id,vals);else await FP.add(mod,vals);close();toast('Saved. TV and other phones update now.')}catch(x){err(x)}});
+}
+
+/* ---------- Print ---------- */
+function printSheet(){
+ sheet(`<h3>🖨️ Print a plan<button type="button" class="link" data-close>✕</button></h3>
+ <label class="f"><span>Day</span><input type="date" id="pd" value="${d.today()}"></label>
+ <label class="f"><span>What</span><select id="pw"><option value="day">Day plan</option><option value="todo">To-do and shopping</option><option value="week">Week plan</option></select></label>
+ <label class="f"><span>Size</span><select id="ps"><option value="a4">A4 page</option><option value="a5">A5 half page</option><option value="pocket">Pocket slip (4 on A4)</option><option value="thermal">58 mm receipt printer</option></select></label>
+ <button class="btn" id="pgo">Print</button><div style="color:var(--mut);font-size:13px;margin-top:8px">Uses your phone's printing (Wi-Fi printer or Bluetooth receipt printer app).</div>`);
+ $('pgo').onclick=()=>{doPrint($('pd').value,$('pw').value,$('ps').value);close()};
+}
+function doPrint(day,what,size){
+ const days=what==='week'?7:1,out=[];
+ for(let i=0;i<days;i++){const s=d.addDays(day,i);const occ=FP.d.between(FP.all(),s,s).filter(o=>!['milk','maid','meter','body','screen','star','dose','hisab','memory','kudos','marks'].includes(o.it.module)&&!o.it.private);
+  out.push(`<h3>${d.niceDay(s)}</h3><ul>${occ.map(o=>`<li>☐ ${o.it.time?d.time12(o.it.time)+' ':''}${esc(o.it.title)}${o.it.person?' ('+esc(o.it.person)+')':''}</li>`).join('')||'<li>Nothing planned</li>'}</ul>`)}
+ if(what!=='week'){const td=FP.list('task').filter(i=>!i.done&&!i.date&&!i.private),sh=FP.list('shopping').filter(i=>!i.done);
+  if(td.length)out.push(`<h3>To-dos</h3><ul>${td.map(i=>`<li>☐ ${esc(i.title)}${i.person?' ('+esc(i.person)+')':''}</li>`).join('')}</ul>`);
+  if(sh.length)out.push(`<h3>Shopping</h3><ul>${sh.map(i=>`<li>☐ ${esc(i.title)}${(i.data||{}).qty?' · '+esc(i.data.qty):''}</li>`).join('')}</ul>`)}
+ const W={a4:'190mm',a5:'138mm',pocket:'90mm',thermal:'48mm'}[size],F={a4:'13pt',a5:'11pt',pocket:'9pt',thermal:'9pt'}[size];
+ const one=`<div class="pp" style="width:${W};font:${F}/1.35 system-ui,sans-serif;padding:${size==='thermal'?'0':'6mm'};${size==='pocket'?'border:1px dashed #999;':''}"><h2 style="margin:0 0 4px;font-size:1.3em">${esc(S.family.name)} · ${what==='week'?'Week from ':''}${d.niceDay(day)}</h2>${out.join('')}</div>`;
+ $('printout').innerHTML=`<style>@page{size:${size==='a5'?'A5':size==='thermal'?'58mm auto':'A4'};margin:${size==='thermal'?'2mm':'8mm'}}#printout h3{margin:8px 0 2px;font-size:1.05em}#printout ul{margin:0;padding-left:1em;list-style:none}#printout li{margin:2px 0}${size==='pocket'?'#printout{display:grid;grid-template-columns:1fr 1fr;gap:4mm}':''}</style>`+(size==='pocket'?one.repeat(4):one);
+ setTimeout(()=>window.print(),200);
+}
+
+/* ---------- Router and clicks ---------- */
+function render(){
+ if(!FP.configured){$('main').innerHTML=`<div class="card"><h2>Almost ready</h2>The app is not connected to the family database yet. Add the Supabase address and key in config.js.</div>`;return}
+ if(!S.user)return authView();
+ if(!S.me)return setupView();
+ $('nav').hidden=false;$('title').textContent=S.family?S.family.name:'Family Planner';
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===view||(view==='mod'&&a.dataset.v==='tabs')));
+ try{$('main').innerHTML=(V[view]||V.today)()}catch(e){console.error(e);$('main').innerHTML=`<div class="card">Something went wrong on this page: ${esc(e.message)}</div>`}
+ fillPhotos($('main'));
+ $('dot').classList.toggle('on',!!S.live);
+}
+function route(){const h=location.hash.slice(1)||'today';if(h.startsWith('m/')){view='mod';modFilter=h.slice(2)}else view=h;render();scrollTo(0,0)}
+window.addEventListener('hashchange',route);
+document.addEventListener('click',async e=>{
+ const t=e.target.closest('[data-tick],[data-edit],[data-addq],[data-mod],[data-go],[data-day],[data-mon],[data-addday],[data-close],[data-del],[data-print],[data-cleardone],[data-milktoday],[data-milkrate],[data-linktv],[data-unlinktv],[data-pin],[data-signout],[data-notify],[data-install],[data-people]');
+ if(!t)return;const ds=t.dataset;
+ try{
+ if(ds.tick){e.stopPropagation();const it=S.items.get(ds.tick);await FP.update(it.id,{done:!it.done});if(!it.done&&MOD[it.module].k==='chore'&&it.person){const st=Number((it.data||{}).stars||0);if(st)await FP.add('star',{person:it.person,stars:st,title:it.title,date:d.today()})}}
+ else if(ds.edit){const it=S.items.get(ds.edit);if(it)form(it.module,it)}
+ else if(ds.addq){form(ds.addq,null,view==='cal'?{date:calSel}:{})}
+ else if(ds.mod){location.hash='m/'+ds.mod}
+ else if(ds.go){location.hash=ds.go}
+ else if(ds.day){calSel=ds.day;render()}
+ else if(ds.mon){const [y,m]=calMonth.split('-').map(Number);const n=new Date(y,m-1+Number(ds.mon),1);calMonth=d.iso(n).slice(0,7);render()}
+ else if(ds.addday){sheet(`<h3>Add on ${d.niceDay(ds.addday)}<button class="link" data-close>✕</button></h3><div class="grid">${['event','task','school','bill','leave','birthday','doctor','trip'].map(k=>`<button class="tile" data-addq="${k}"><i>${MOD[k].icon}</i><b>${esc(MOD[k].name)}</b></button>`).join('')}</div>`)}
+ else if(ds.close!==undefined){close()}
+ else if(ds.del){if(confirm('Delete this item for everyone?')){await FP.remove(ds.del);close();toast('Deleted')}}
+ else if(ds.print!==undefined){printSheet()}
+ else if(ds.cleardone){if(confirm('Remove all ticked items from this list?'))for(const i of FP.list(ds.cleardone).filter(i=>i.done))await FP.remove(i.id)}
+ else if(ds.milktoday!==undefined){const ex=FP.list('milk').find(i=>i.date===d.today());if(ex)toast('Today is already added');else{await FP.add('milk',{title:'Milk',date:d.today(),litres:Number((S.family.settings||{}).milkUsual||1)});toast('Added')}}
+ else if(ds.milkrate!==undefined){const r=prompt('Milk rate per litre (₹)',(S.family.settings||{}).milkRate||'');const u=prompt('Usual litres per day',(S.family.settings||{}).milkUsual||'1');if(r)await FP.setSettings({milkRate:Number(r),milkUsual:Number(u)||1})}
+ else if(ds.linktv!==undefined){const c=prompt('Type the 6-digit code shown on the TV');if(c){const n=prompt('Name for this TV','Living room TV')||'TV';const r=await FP.sb.rpc('pair_tv',{code:c,tv_name:n});if(r.error)throw r.error;toast('TV linked. It will load in a few seconds.');await FP.loadAll()}}
+ else if(ds.unlinktv){if(confirm('Remove this TV? It will stop showing your family data.')){const r=await FP.sb.from('members').delete().eq('user_id',ds.unlinktv);if(r.error)throw r.error;await FP.loadAll()}}
+ else if(ds.pin!==undefined){const p=prompt('New 4-digit TV PIN');if(p){if(!/^\d{4}$/.test(p))return toast('Use 4 digits');await FP.setSettings({pinHash:await FP.sha('fp:'+S.family.id+':'+p)});toast('PIN saved')}}
+ else if(ds.signout!==undefined){if(confirm('Sign out on this phone?'))await FP.sb.auth.signOut()}
+ else if(ds.notify!==undefined){enablePush()}
+ else if(ds.install!==undefined){if(window._bip){window._bip.prompt()}else toast('In Chrome: menu ⋮ → Add to Home screen')}
+ else if(ds.people!==undefined){const v=prompt('Names to pick from on lists, comma separated',FP.people().join(', '));if(v)await FP.setSettings({people:v.split(',').map(s=>s.trim()).filter(Boolean)})}
+ }catch(x){err(x)}
+});
+document.addEventListener('change',async e=>{const t=e.target;try{
+ if(t.dataset.guest!==undefined){await FP.setSettings({guest:t.checked});toast(t.checked?'TV is in guest mode':'TV shows family info')}
+ if(t.dataset.lock){const st=S.family.settings||{};let l=st.locked||['month','home','renew','health','meds','kids','family'];l=t.checked?[...new Set([...l,t.dataset.lock])]:l.filter(x=>x!==t.dataset.lock);await FP.setSettings({locked:l})}
+}catch(x){err(x)}});
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();window._bip=e});
+
+/* ---------- Sign in and family setup ---------- */
+function authView(){
+ $('nav').hidden=true;
+ $('main').innerHTML=`<div class="hero"><h2>Family Planner</h2><p>Sign in to see your family's plans</p></div><div class="card">
+ <div class="seg"><button class="on" data-m="in">Sign in</button><button data-m="up">New account</button></div>
+ <form id="af"><label class="f"><span>Email</span><input name="email" type="email" required autocomplete="email"></label>
+ <label class="f"><span>Password (at least 8 letters)</span><input name="pw" type="password" minlength="8" required autocomplete="current-password"></label>
+ <button class="btn" type="submit" id="ab">Sign in</button></form></div>`;
+ let mode='in';
+ $('main').querySelector('.seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;$('main').querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b));$('ab').textContent=mode==='in'?'Sign in':'Create account'};
+ $('af').onsubmit=async e=>{e.preventDefault();const em=e.target.email.value.trim(),pw=e.target.pw.value;
+  try{const r=mode==='in'?await FP.sb.auth.signInWithPassword({email:em,password:pw}):await FP.sb.auth.signUp({email:em,password:pw});
+   if(r.error)throw r.error;if(!r.data.session){toast('Check your email to confirm, then sign in');return}
+   S.user=r.data.user;await FP.loadAll();FP.live();render()}catch(x){err(x)}};
+}
+function setupView(){
+ $('nav').hidden=true;
+ const cols=['#2f8cff','#e0458b','#16a36b','#ff8a00','#6b4fd8','#0ca5b0'];
+ $('main').innerHTML=`<div class="hero"><h2>Welcome!</h2><p>Who is using this phone?</p></div><div class="card"><form id="sf">
+ <label class="f"><span>Your name in the family</span><div class="chips" id="nm">${FP.P.map(p=>`<button type="button" data-val="${p}">${p}</button>`).join('')}</div><input name="name" placeholder="or type a name" style="margin-top:8px"></label>
+ <label class="f"><span>Your colour</span><div class="chips" id="cl">${cols.map(c=>`<button type="button" data-val="${c}" style="background:${c};width:38px;height:38px;border-color:#fff"></button>`).join('')}</div><input type="hidden" name="color" value="${cols[0]}"></label>
+ <div class="seg"><button type="button" class="on" data-m="join">Join my family</button><button type="button" data-m="new">Start a new family</button></div>
+ <label class="f" id="jc"><span>Invite code (from Settings on the first phone)</span><input name="code" autocapitalize="characters"></label>
+ <label class="f" id="fn" hidden><span>Family name</span><input name="fam" value="Our family"></label>
+ <button class="btn" type="submit">Continue</button></form></div>`;
+ const f=$('sf');let mode='join';
+ $('nm').onclick=e=>{const b=e.target.closest('button');if(b){f.name.value=b.dataset.val;const c=FP.COLORS[b.dataset.val];if(c)f.color.value=c;$('nm').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}};
+ $('cl').onclick=e=>{const b=e.target.closest('button');if(b){f.color.value=b.dataset.val;$('cl').querySelectorAll('button').forEach(x=>x.style.outline=x===b?'3px solid #1d1b2e':'')}};
+ f.querySelector('.seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;f.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b));$('jc').hidden=mode!=='join';$('fn').hidden=mode==='join'};
+ f.onsubmit=async e=>{e.preventDefault();const name=f.name.value.trim();if(!name)return toast('Pick your name');
+  try{const r=mode==='join'?await FP.sb.rpc('join_family',{code:f.code.value,my_name:name,my_color:f.color.value}):await FP.sb.rpc('create_family',{fam_name:f.fam.value,my_name:name,my_color:f.color.value});
+   if(r.error)throw r.error;await FP.loadAll();FP.live();location.hash='today';render()}catch(x){err(x)}};
+}
+
+/* ---------- Reminders on this phone ---------- */
+async function enablePush(){
+ if(!('Notification' in window)){toast('This phone browser does not support notifications');return}
+ const p=await Notification.requestPermission();if(p!=='granted'){toast('Notifications are blocked. Allow them in phone settings.');return}
+ localStorage.setItem('fp.notify','1');toast('Reminders are on for this phone');localCheck();
+ if(window.FP_PUSH)try{await window.FP_PUSH.subscribe()}catch(e){console.warn(e)}
+}
+// While the app is open or in the background, show reminders due today for me or All.
+async function localCheck(){
+ if(localStorage.getItem('fp.notify')!=='1'||!S.me||Notification.permission!=='granted')return;
+ const shown=JSON.parse(localStorage.getItem('fp.shown')||'{}'),t=d.today(),reg=await navigator.serviceWorker.getRegistration();
+ for(const o of FP.upcoming(31)){const it=o.it;if(it.person&&it.person!=='All'&&it.person!==S.me.name&&S.me.role!=='admin')continue;
+  if(!FP.reminderDays(it).includes(o.left))continue;const key=it.id+':'+t;if(shown[key])continue;shown[key]=1;
+  const body=(o.left===0?'Today':o.left===1?'Tomorrow':'In '+o.left+' days')+(it.time?' at '+d.time12(it.time):'')+(it.person?' · '+it.person:'');
+  if(reg)reg.showNotification((MOD[it.module].icon||'')+' '+it.title,{body,tag:key,icon:'icon-192.png'});else new Notification(it.title,{body})}
+ localStorage.setItem('fp.shown',JSON.stringify(shown));
+}
+
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+FP.on(why=>{if(why==='signout'){location.hash='';}render();if(why==='load')localCheck()});
+FP.start().then(route).catch(err);
+setInterval(localCheck,15*60*1000);
+})();
+</script>
+</body>
+</html>

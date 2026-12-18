@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<!-- Thin shell: the real TV app is loaded from the web, so updates never need a reinstall. -->
+<html><head><meta charset="utf-8"><title>Family Planner</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}iframe{border:0;width:100%;height:100%}
+#off{position:fixed;inset:0;display:none;color:#fff;font:40px sans-serif;align-items:center;justify-content:center;text-align:center}</style></head>
+<body><iframe id="f" src="about:blank" allow="autoplay"></iframe><div id="off">No internet yet.<br>Trying again…</div>
+<script>
+var APP_URL = 'https://mauryajahaji.github.io/family-planner/tv.html'; // change if hosted elsewhere
+var f = document.getElementById('f');
+function load() { f.src = APP_URL + '?shell=tizen&t=' + Date.now(); }
+try { tizen.tvinputdevice.registerKeyBatch(['0','1','2','3','4','5','6','7','8','9','ColorF0Red','ColorF1Green']); } catch (e) {}
+document.addEventListener('keydown', function (e) {
+  if (e.keyCode === 10009 && e.repeat) { try { tizen.application.getCurrentApplication().hide(); } catch (x) {} return; }
+  e.preventDefault();
+  var key = e.keyCode >= 48 && e.keyCode <= 57 ? String(e.keyCode - 48) : e.keyCode === 403 ? 'g' : e.key;
+  f.contentWindow.postMessage({ fpKey: 1, keyCode: e.keyCode === 403 ? 71 : e.keyCode, key: key }, '*');
+});
+f.addEventListener('load', function () { window.focus(); });
+setInterval(function () { document.activeElement !== document.body && window.focus(); }, 2000);
+window.addEventListener('online', load);
+load();
+</script></body></html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Family Planner TV</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;overflow:hidden}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;font:26px/1.3 Nunito,system-ui,sans-serif;color:#14202b;background:#e8edf2;overflow:hidden}
+.g{position:absolute;inset:0;padding:26px 26px 58px;display:grid;gap:20px}
+.t{border-radius:30px;padding:22px 26px;overflow:hidden;position:relative}
+.t h3{margin:0 0 10px;font-size:22px;font-weight:900;opacity:.75}
+.xl{font-size:110px;font-weight:900;line-height:.95}.l{font-size:64px;font-weight:900;line-height:1}.m{font-size:34px;font-weight:900;line-height:1.1}.s{font-size:22px}
+.w{background:#fff}.blue{background:#2f8cff;color:#fff}.sky{background:#5cc8f0}.coral{background:#ff6b5e;color:#fff}.green{background:#2fcf8f}.amber{background:#ffb627}.yellow{background:#f4d64a}.lav{background:#e3d9ff}.dark{background:#1d2533;color:#fff}.red{background:#d7261e;color:#fff}.ok{background:#2fcf8f;color:#063}
+.pill{display:inline-block;font-size:19px;font-weight:900;padding:3px 14px;border-radius:99px;color:#fff;white-space:nowrap}
+.ev{display:grid;grid-template-columns:120px 1fr auto;gap:14px;align-items:center;padding:11px 16px;margin:8px 0;border-radius:16px;background:#f1f4f8;border-left:12px solid}
+.ev small{font-weight:900;font-size:22px;opacity:.65}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 0;border-bottom:2px solid rgba(0,0,0,.1)}.row:last-child{border:0}
+.sky .row{font-size:22px}.sky .row span{white-space:nowrap}
+.bar{height:16px;background:rgba(0,0,0,.15);border-radius:9px;margin:6px 0 4px}.bar i{display:block;height:100%;border-radius:9px}
+.ck{display:flex;gap:12px;align-items:center;margin:7px 0;font-size:25px}
+.box{width:32px;height:32px;border-radius:9px;border:4px solid currentColor;flex:none;display:grid;place-items:center;font-weight:900;font-size:22px}
+.box.on{background:#14202b;border-color:#14202b;color:#fff}
+.apps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.apps span{border-radius:16px;padding:16px 4px;text-align:center;font-weight:900;font-size:21px;color:#fff}
+.tl{position:relative;height:320px;margin-top:6px}.tl .ln{position:absolute;left:120px;right:0;top:0;bottom:30px}
+.tl .who{position:absolute;left:0;width:110px;font-weight:900;font-size:22px}
+.tl .blk{position:absolute;height:48px;border-radius:12px;color:#fff;font-size:19px;font-weight:800;padding:10px 12px;white-space:nowrap;overflow:hidden}
+.tl .hr{position:absolute;bottom:-30px;font-size:17px;opacity:.6;transform:translateX(-50%)}
+.tl .now{position:absolute;top:-6px;bottom:-4px;width:4px;background:#ff3b30;border-radius:2px}
+.wk{display:grid;grid-template-columns:110px repeat(7,1fr);gap:8px;font-size:19px}
+.wk .h{font-weight:900;text-align:center;padding:6px 0;border-radius:10px}
+.wk .c{background:#f1f4f8;border-radius:10px;padding:6px 8px;min-height:120px}
+.wk .c div{border-radius:8px;color:#fff;padding:3px 7px;margin:3px 0;font-weight:800;font-size:17px;white-space:nowrap;overflow:hidden}
+.foot{position:absolute;left:26px;right:26px;bottom:12px;height:34px;display:flex;justify-content:space-between;align-items:center;font-size:19px;font-weight:800;color:#53616e}
+.foot{gap:16px}.dots{white-space:nowrap}.dots span{display:inline-block;padding:2px 12px;border-radius:99px;margin-left:6px}.dots .on{background:#14202b;color:#fff}
+.sun{position:absolute;right:26px;top:20px;width:120px;height:120px}
+.note{background:#fff;border-radius:14px;padding:10px 14px;margin:8px 0;font-size:23px}
+
+.empty{font-size:22px;font-weight:700;opacity:.55;padding:6px 0}
+.t img{display:block}
+#sync{margin-left:14px;opacity:.7}
+</style></head>
+<body><div id="stage"><div id="root"></div><div class="foot"><span style="display:flex;gap:10px;align-items:center;min-width:0;flex:1;overflow:hidden;white-space:nowrap"><span id="alerts" style="display:flex;gap:8px"></span><span id="tick"></span></span><span class="dots"><span id="sync"></span><span id="dots"></span></span></div></div>
+<script src="config.js"></script>
+<script src="vendor/supabase.legacy.js"></script>
+<script src="tv.bundle.js"></script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});</script>
+</body></html>
